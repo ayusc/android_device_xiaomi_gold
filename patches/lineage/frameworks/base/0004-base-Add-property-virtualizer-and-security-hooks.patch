@@ -32,8 +32,8 @@ index 1e47a539353f..2c88ed100d74 100644
 +            try {
 +                String[] strProps = {"FINGERPRINT", "MANUFACTURER", "BRAND", "MODEL", "PRODUCT", "DEVICE", "ID", "TYPE", "TAGS"};
 +                String[] strValues = {
-+                    "google/cubs_beta/cubs:CANARY/ZP11.260918.007/16484274:user/release-keys",
-+                    "Google", "google", "Pixel 11", "cubs_beta", "cubs", "ZP11.260918.007", "user", "release-keys"
++                    "google/bluejay_beta/bluejay:CANARY/ZP11.261016.008/16754936:user/release-keys",
++                    "Google", "google", "Pixel 6a", "bluejay_beta", "bluejay", "ZP11.261016.008", "user", "release-keys"
 +                };
 +                for (int i = 0; i < strProps.length; i++) {
 +                    java.lang.reflect.Field f = android.os.Build.class.getDeclaredField(strProps[i]);
@@ -42,7 +42,7 @@ index 1e47a539353f..2c88ed100d74 100644
 +                }
 +                
 +                String[] verProps = {"RELEASE", "INCREMENTAL", "SECURITY_PATCH"};
-+                String[] verValues = {"CANARY", "16484274", "2026-10-05"};
++                String[] verValues = {"CANARY", "16754936", "2026-11-05"};
 +                for (int i = 0; i < verProps.length; i++) {
 +                    java.lang.reflect.Field f = android.os.Build.VERSION.class.getDeclaredField(verProps[i]);
 +                    f.setAccessible(true);
@@ -52,7 +52,7 @@ index 1e47a539353f..2c88ed100d74 100644
 +                try {
 +                    java.lang.reflect.Field sdkInt = android.os.Build.VERSION.class.getDeclaredField("DEVICE_INITIAL_SDK_INT");
 +                    sdkInt.setAccessible(true);
-+                    sdkInt.set(null, 37);
++                    sdkInt.set(null, 32);
 +                } catch (NoSuchFieldException ignored) { }
 +
 +                android.util.Log.i("PIF", "Successfully spoofed Java Build properties for " + data.processName);
@@ -97,23 +97,23 @@ index 15a7ee4a0a39..ee099c7d8f1f 100644
 +            pif::Config config;
 +            config.spoofBuild = true;
 +            config.spoofProps = true;
-+            config.deviceInitialSdkInt = "37";
-+            config.securityPatch = "2026-10-05";
-+            config.buildId = "ZP11.260918.007";
++            config.deviceInitialSdkInt = "32";
++            config.securityPatch = "2026-11-05";
++            config.buildId = "ZP11.261016.008";
 +            config.debug = true;
 +            
-+            config.propMap["FINGERPRINT"] = "google/cubs_beta/cubs:CANARY/ZP11.260918.007/16484274:user/release-keys";
++            config.propMap["FINGERPRINT"] = "google/bluejay_beta/bluejay:CANARY/ZP11.261016.008/16754936:user/release-keys";
 +            config.propMap["MANUFACTURER"] = "Google";
 +            config.propMap["BRAND"] = "google";
-+            config.propMap["MODEL"] = "Pixel 11";
-+            config.propMap["DEVICE"] = "cubs";
-+            config.propMap["PRODUCT"] = "cubs_beta";
-+            config.propMap["ID"] = "ZP11.260918.007";
++            config.propMap["MODEL"] = "Pixel 6a";
++            config.propMap["DEVICE"] = "bluejay";
++            config.propMap["PRODUCT"] = "bluejay_beta";
++            config.propMap["ID"] = "ZP11.261016.008";
 +            config.propMap["RELEASE"] = "CANARY";
-+            config.propMap["INCREMENTAL"] = "16484274";
++            config.propMap["INCREMENTAL"] = "16754936";
 +            config.propMap["TYPE"] = "user";
 +            config.propMap["TAGS"] = "release-keys";
-+            config.propMap["SECURITY_PATCH"] = "2026-10-05";
++            config.propMap["SECURITY_PATCH"] = "2026-11-05";
 +            
 +            bool success = pif::property_virtualizer::install(config);
 +            if (!success) {

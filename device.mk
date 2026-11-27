@@ -408,6 +408,7 @@ PRODUCT_PACKAGES += \
     hostapd \
     wlan_assistant \
     wpa_supplicant \
+    wpa_supplicant.conf \
     libwifi-hal-wrapper
 
 PRODUCT_PACKAGES += \

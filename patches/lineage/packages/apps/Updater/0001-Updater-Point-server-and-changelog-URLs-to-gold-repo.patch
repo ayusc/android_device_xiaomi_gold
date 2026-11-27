@@ -26,19 +26,6 @@ index 537e72e..43925c6 100644
  
      <string name="verification_failed_notification">Verification failed</string>
      <string name="verifying_download_notification">Verifying update</string>
-@@ -66,9 +66,9 @@
-     <string name="dialog_scratch_mounted_message">
-         <![CDATA[
-         Please run the following commands and retry the update:\n
--        • adb root\n
--        • adb enable-verity\n
--        • adb reboot
-+- adb root\n
-+- adb enable-verity\n
-+- adb reboot
-         ]]>
-     </string>
-     <string name="dialog_scratch_mounted_title">Cannot install update with OverlayFS mounted</string>
 @@ -87,7 +87,7 @@
      <string name="menu_copy_url">Copy URL</string>
      <string name="menu_export_update">Export update</string>

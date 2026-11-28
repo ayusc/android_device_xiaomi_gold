@@ -25,42 +25,45 @@ EXPECTED_LK_SHA1="c691bbda11e67699bb856773137b769ff07c670a"
 
 calculate_sha1() {
     local target="$1"
-    if command -v sha1sum &> /dev/null; then
+    if command -v sha1sum >/dev/null 2>&1; then
         sha1sum "$target" | awk '{print $1}'
-    elif command -v shasum &> /dev/null; then
+    elif command -v shasum >/dev/null 2>&1; then
         shasum -a 1 "$target" | awk '{print $1}'
     else
         openssl dgst -sha1 "$target" | awk '{print $NF}'
     fi
 }
 
-clear
+clear 2>/dev/null || true
 echo -e "${CYAN}${BOLD}"
-cat << "EOF"
+cat << "BANNER"
   ____  _     _               ___  ____  
  |  _ \(_)___(_)_ __   __ _/ _ \/ ___| 
  | |_) | / __| | '_ \ / _` | | | \___ \ 
  |  _ <| \__ \ | | | | (_| | |_| |___) |
  |_| \_\_|___/_|_| |_|\__, |\___/|____/ 
                        |___/             
-EOF
+BANNER
 echo -e "${RESET}${BOLD}          Community Installer | Script by Ayus${RESET}\n"
 
 echo -e "${LOG_INFO} Initializing target device verification..."
-if ! command -v fastboot &> /dev/null; then
+if ! command -v fastboot >/dev/null 2>&1; then
     echo -e "${LOG_ERR} Fastboot binary missing from system PATH."
     exit 1
 fi
 
-if ! fastboot devices | grep -q 'fastboot'; then
+if ! fastboot devices 2>/dev/null | grep -qE '[0-9a-zA-Z]+[[:space:]]+fastboot'; then
     echo -e "${LOG_ERR} Target device not detected in fastboot mode."
     exit 1
 fi
 
-DEVICE_CODENAME=$(fastboot getvar product 2>&1 | awk -F': ' '/product/ {print $2}' | tr -d '\r')
-DEVICE_SERIAL=$(fastboot getvar serialno 2>&1 | awk -F': ' '/serialno/ {print $2}' | tr -d '\r')
-CURRENT_SLOT=$(fastboot getvar current-slot 2>&1 | grep -oE 'current-slot:[[:space:]]*[ab]' | awk '{print $NF}' | tr -d '\r')
-CURRENT_SLOT=${CURRENT_SLOT:-a}
+DEVICE_CODENAME=$(fastboot getvar product 2>&1 | awk -F': ' '/product/ {print $2}' | tr -d '\r ' || true)
+DEVICE_SERIAL=$(fastboot getvar serialno 2>&1 | awk -F': ' '/serialno/ {print $2}' | tr -d '\r ' || true)
+RAW_SLOT=$(fastboot getvar current-slot 2>&1 | grep -oE 'current-slot:[[:space:]]*_?[ab]' | awk '{print $NF}' | tr -d '\r_ ' || true)
+CURRENT_SLOT="a"
+if [ "$RAW_SLOT" = "b" ]; then
+    CURRENT_SLOT="b"
+fi
 OTHER_SLOT=$([ "$CURRENT_SLOT" = "a" ] && echo "b" || echo "a")
 
 echo -e "${LOG_OK} Target identified: ${BOLD}${DEVICE_CODENAME:-Unknown}${RESET} (${DEVICE_SERIAL:-Unknown})"
@@ -78,8 +81,10 @@ else
     exit 1
 fi
 
-ACTUAL_PRELOADER_SHA1=$(calculate_sha1 "$PRELOADER_IMG")
-if [ "${ACTUAL_PRELOADER_SHA1,,}" != "${EXPECTED_PRELOADER_SHA1,,}" ]; then
+ACTUAL_PRELOADER_SHA1=$(calculate_sha1 "$PRELOADER_IMG" || true)
+ACTUAL_PRELOADER_LOWER=$(echo "$ACTUAL_PRELOADER_SHA1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
+EXPECTED_PRELOADER_LOWER=$(echo "$EXPECTED_PRELOADER_SHA1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
+if [ "$ACTUAL_PRELOADER_LOWER" != "$EXPECTED_PRELOADER_LOWER" ]; then
     echo -e "${LOG_ERR} Abort: Preloader SHA-1 mismatch for ${PRELOADER_IMG}!"
     echo -e "       Expected: ${EXPECTED_PRELOADER_SHA1}"
     echo -e "       Found:    ${ACTUAL_PRELOADER_SHA1}"
@@ -92,8 +97,10 @@ if [ ! -f "lk.img" ]; then
     exit 1
 fi
 
-ACTUAL_LK_SHA1=$(calculate_sha1 "lk.img")
-if [ "${ACTUAL_LK_SHA1,,}" != "${EXPECTED_LK_SHA1,,}" ]; then
+ACTUAL_LK_SHA1=$(calculate_sha1 "lk.img" || true)
+ACTUAL_LK_LOWER=$(echo "$ACTUAL_LK_SHA1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
+EXPECTED_LK_LOWER=$(echo "$EXPECTED_LK_SHA1" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
+if [ "$ACTUAL_LK_LOWER" != "$EXPECTED_LK_LOWER" ]; then
     echo -e "${LOG_ERR} Abort: Little Kernel SHA-1 mismatch for lk.img!"
     echo -e "       Expected: ${EXPECTED_LK_SHA1}"
     echo -e "       Found:    ${ACTUAL_LK_SHA1}"
@@ -111,9 +118,16 @@ echo "  [2] Dirty Flash (Retain existing userdata)"
 read -rp "Option [1/2, default: 1]: " WIPE_CHOICE
 WIPE_CHOICE=${WIPE_CHOICE:-1}
 
-echo ""
-read -rp "Enable bootloader spoofing ? [Y/n] (default: Y): " SPOOF_CHOICE
-SPOOF_CHOICE=${SPOOF_CHOICE:-Y}
+BLDR_STATUS=$(fastboot oem bldr_spoof status 2>&1 || true)
+if echo "$BLDR_STATUS" | grep -qi "Bootloader spoofing is currently enabled"; then
+    SPOOF_CHOICE="N"
+    SPOOF_CHOICE_LOWER="n"
+else
+    echo ""
+    read -rp "Enable bootloader spoofing ? [Y/n] (default: Y): " SPOOF_CHOICE
+    SPOOF_CHOICE=${SPOOF_CHOICE:-Y}
+    SPOOF_CHOICE_LOWER=$(echo "$SPOOF_CHOICE" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')
+fi
 
 echo ""
 read -rp "Press [ENTER] to start flashing..."
@@ -126,6 +140,10 @@ echo -e "${LOG_OK} Preloader written."
 echo -e "${LOG_ACT} Flashing trusted Little Kernel (lk.img)..."
 fastboot flash lk lk.img >/dev/null 2>&1 || (fastboot flash lk_a lk.img >/dev/null 2>&1 && fastboot flash lk_b lk.img >/dev/null 2>&1)
 echo -e "${LOG_OK} Little Kernel written."
+
+if [ "$SPOOF_CHOICE_LOWER" = "y" ] || [ "$SPOOF_CHOICE_LOWER" = "yes" ]; then
+    fastboot oem bldr_spoof on >/dev/null 2>&1 || true
+fi
 
 echo -e "${LOG_INFO} Writing firmware packages..."
 for fw in "${FW_PARTITIONS[@]}"; do
@@ -145,16 +163,23 @@ for part in "${STATIC_PARTITIONS[@]}"; do
 done
 
 echo -e "\n${LOG_INFO} Transitioning target to userspace daemon (fastbootd)..."
-fastboot reboot fastboot >/dev/null 2>&1
+fastboot reboot fastboot >/dev/null 2>&1 || fastboot reboot-fastboot >/dev/null 2>&1 || true
 
 echo -n -e "${LOG_INFO} Awaiting fastbootd handshake"
+wait_iter=0
 while true; do
-    IS_USERSPACE=$(fastboot getvar is-userspace 2>&1 | awk -F': ' '/is-userspace/ {print $2}' | tr -d '\r')
-    if [ "$IS_USERSPACE" = "yes" ]; then
-        break
+    if fastboot devices 2>/dev/null | grep -qE '[0-9a-zA-Z]+[[:space:]]+fastboot'; then
+        IS_USERSPACE=$(fastboot getvar is-userspace 2>&1 | awk -F': ' '/is-userspace/ {print $2}' | tr -d '\r ' | tr '[:upper:]' '[:lower:]' || true)
+        if [ "$IS_USERSPACE" = "yes" ]; then
+            break
+        fi
     fi
     echo -n "."
     sleep 2
+    wait_iter=$((wait_iter + 1))
+    if [ "$wait_iter" -eq 8 ]; then
+        fastboot reboot fastboot >/dev/null 2>&1 || fastboot reboot-fastboot >/dev/null 2>&1 || true
+    fi
 done
 echo -e " ${GREEN}[ONLINE]${RESET}"
 
@@ -193,7 +218,7 @@ fi
 echo -e "${LOG_ACT} Setting active boot slot: ${CURRENT_SLOT}..."
 fastboot set_active "$CURRENT_SLOT" >/dev/null 2>&1
 
-if [[ "$SPOOF_CHOICE" =~ ^[Yy]$ ]]; then
+if [ "$SPOOF_CHOICE_LOWER" = "y" ] || [ "$SPOOF_CHOICE_LOWER" = "yes" ]; then
     echo -e "${LOG_ACT} Enabling bootloader spoofing..."
     fastboot oem bldr_spoof on >/dev/null 2>&1 || true
 fi

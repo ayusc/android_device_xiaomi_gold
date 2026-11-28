@@ -61,7 +61,10 @@ set "CURRENT_SLOT="
 for /f "tokens=1,* delims=:" %%a in ('fastboot getvar current-slot 2^>^&1') do (
     echo %%a | findstr /i "current-slot" >nul && for /f "tokens=1" %%v in ("%%b") do set "CURRENT_SLOT=%%v"
 )
+set "CURRENT_SLOT=%CURRENT_SLOT:_=%"
+set "CURRENT_SLOT=%CURRENT_SLOT: =%"
 if "%CURRENT_SLOT%"=="" set "CURRENT_SLOT=a"
+if /i "%CURRENT_SLOT%"=="b" (set "CURRENT_SLOT=b") else (set "CURRENT_SLOT=a")
 if /i "%CURRENT_SLOT%"=="a" (set "OTHER_SLOT=b") else (set "OTHER_SLOT=a")
 
 echo %LOG_OK% Target identified: %BOLD%%DEVICE_CODENAME%%RESET% (%DEVICE_SERIAL%)
@@ -126,9 +129,18 @@ echo   [2] Dirty Flash (Retain existing userdata)
 set "WIPE_CHOICE=1"
 set /p "WIPE_CHOICE=Option [1/2, default: 1]: "
 
-echo.
-set "SPOOF_CHOICE=Y"
-set /p "SPOOF_CHOICE=Enable bootloader spoofing ? [Y/n] (default: Y): "
+set "BLDR_ENABLED="
+for /f "delims=" %%L in ('fastboot oem bldr_spoof status 2^>^&1') do (
+    echo %%L | findstr /i "Bootloader spoofing is currently enabled" >nul && set "BLDR_ENABLED=1"
+)
+
+if defined BLDR_ENABLED (
+    set "SPOOF_CHOICE=N"
+) else (
+    echo.
+    set "SPOOF_CHOICE=Y"
+    set /p "SPOOF_CHOICE=Enable bootloader spoofing ? [Y/n] (default: Y): "
+)
 
 echo.
 set /p "DUMMY=Press [ENTER] to start flashing..."
@@ -141,6 +153,10 @@ echo %LOG_OK% Preloader written.
 echo %LOG_ACT% Flashing trusted Little Kernel (lk.img)...
 fastboot flash lk lk.img >nul 2>&1 || (fastboot flash lk_a lk.img >nul 2>&1 && fastboot flash lk_b lk.img >nul 2>&1)
 echo %LOG_OK% Little Kernel written.
+
+if /i "%SPOOF_CHOICE%"=="y" (
+    fastboot oem bldr_spoof on >nul 2>&1
+)
 
 echo %LOG_INFO% Writing firmware packages...
 for %%p in (%FW_PARTITIONS%) do (
@@ -161,15 +177,36 @@ for %%p in (%STATIC_PARTITIONS%) do (
 
 echo.
 echo %LOG_INFO% Transitioning target to userspace daemon (fastbootd)...
-fastboot reboot fastboot >nul 2>&1
+fastboot reboot fastboot >nul 2>&1 || fastboot reboot-fastboot >nul 2>&1
 
 <nul set /p "=%LOG_INFO% Awaiting fastbootd handshake"
+set /a WAIT_ITER=0
 :wait_fastbootd
+set "DEV_FOUND="
+for /f "tokens=1,2" %%i in ('fastboot devices 2^>nul') do (
+    if not "%%i"=="" set "DEV_FOUND=1"
+)
+if not defined DEV_FOUND (
+    <nul set /p "=."
+    set /a WAIT_ITER+=1
+    if %WAIT_ITER% equ 8 (
+        fastboot reboot fastboot >nul 2>&1 || fastboot reboot-fastboot >nul 2>&1
+    )
+    ping 127.0.0.1 -n 3 >nul
+    goto wait_fastbootd
+)
+
 set "IS_USERSPACE="
 for /f "tokens=1,* delims=:" %%a in ('fastboot getvar is-userspace 2^>^&1') do (
     echo %%a | findstr /i "is-userspace" >nul && for /f "tokens=1" %%v in ("%%b") do set "IS_USERSPACE=%%v"
 )
 if /i "%IS_USERSPACE%"=="yes" goto fastbootd_ready
+
+set /a WAIT_ITER+=1
+if %WAIT_ITER% equ 8 (
+    fastboot reboot fastboot >nul 2>&1 || fastboot reboot-fastboot >nul 2>&1
+)
+
 <nul set /p "=."
 ping 127.0.0.1 -n 3 >nul
 goto wait_fastbootd

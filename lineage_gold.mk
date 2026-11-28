@@ -37,7 +37,11 @@ RISING_MAINTAINER="Ayus"
 # (Optional if builder is setting properties via init_<device>.cpp)
 PRODUCT_BUILD_PROP_OVERRIDES += \
     RisingChipset="Dimensity 6080" \
-    RisingMaintainer="Ayus"
+    RisingMaintainer="Ayus" \
+    BuildDesc="gold_in_global-user 15 AP3A.240905.015.A2 OS3.0.6.0.VNQMIXM release-keys" \
+    BuildFingerprint="Redmi/gold_in_global/gold:15/AP3A.240905.015.A2/OS3.0.6.0.VNQMIXM:user/release-keys" \
+    DeviceProduct=gold_in_global \
+    DeviceName=gold
 
 # Disable/enable blur support, false by default
 TARGET_ENABLE_BLUR := true

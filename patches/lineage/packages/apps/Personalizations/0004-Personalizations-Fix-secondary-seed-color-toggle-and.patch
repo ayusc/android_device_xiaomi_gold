@@ -1,8 +1,8 @@
 From f16bd1c91547720e6c8dadd591b4c74ccee71b20 Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Sat, 28 Nov 2026 08:47:30 +0000
-Subject: [PATCH] Personalizations: Fix secondary seed color toggle and state
- persistence
+Subject: [PATCH 4/6] Personalizations: Fix secondary seed color toggle and
+ state persistence
 
 When toggling use_secondary_seed switch, applySecondarySeedEnabled was only
 called on false (disabled), leaving the enabled state unpersisted in JSON.

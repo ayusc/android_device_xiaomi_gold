@@ -1,8 +1,8 @@
 From 555671ae92f1f343f093cd9737495f4d311d2fae Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Fri, 27 Nov 2026 15:29:19 +0000
-Subject: [PATCH] Personalizations: Remove X-Reality Engine option from display
- engine
+Subject: [PATCH 2/6] Personalizations: Remove X-Reality Engine option from
+ display engine
 
 ---
  res/values/custom_arrays.xml | 2 --

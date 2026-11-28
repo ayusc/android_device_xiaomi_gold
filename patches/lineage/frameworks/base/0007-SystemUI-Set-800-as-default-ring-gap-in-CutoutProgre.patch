@@ -1,7 +1,7 @@
 From 4221af4dea1407a84938b1bf4c91334c16e8966e Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Fri, 27 Nov 2026 15:42:26 +0000
-Subject: [PATCH] SystemUI: Set 800 as default ring gap in
+Subject: [PATCH 07/13] SystemUI: Set 800 as default ring gap in
  CutoutProgressSettings
 
 ---

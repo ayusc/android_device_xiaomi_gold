@@ -1,8 +1,8 @@
 From 9e9210f12c2f8186525229dec0922b661155efbd Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Sat, 28 Nov 2026 11:17:29 +0000
-Subject: [PATCH] ComputerEngine: Prevent orphan task and permission visibility
- discrepancies
+Subject: [PATCH 11/13] ComputerEngine: Prevent orphan task and permission
+ visibility discrepancies
 
 - Expose isRomPackage and sanitizeRomPackageName in AppsFilterBase
 - Map hidden ROM packages to standard AOSP package names in getPackagesForUid

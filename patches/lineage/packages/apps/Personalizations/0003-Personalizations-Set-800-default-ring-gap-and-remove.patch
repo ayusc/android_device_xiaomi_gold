@@ -1,7 +1,7 @@
 From afacf3e73da2afa025064c6f72f9c2240fa08096 Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Fri, 27 Nov 2026 15:42:26 +0000
-Subject: [PATCH] Personalizations: Set 800 default ring gap and remove
+Subject: [PATCH 3/6] Personalizations: Set 800 default ring gap and remove
  Triluminous Pro Display
 
 ---

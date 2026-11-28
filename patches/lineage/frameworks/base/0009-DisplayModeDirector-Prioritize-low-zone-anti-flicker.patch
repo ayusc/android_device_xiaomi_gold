@@ -1,8 +1,8 @@
 From 9fb4250e0ebffec16b06227f06796ccac7237c5d Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Sat, 28 Nov 2026 06:32:53 +0000
-Subject: [PATCH] DisplayModeDirector: Prioritize low zone anti-flicker refresh
- rate votes
+Subject: [PATCH 09/13] DisplayModeDirector: Prioritize low zone anti-flicker
+ refresh rate votes
 
 ---
  .../server/display/mode/DisplayModeDirector.java | 16 +++++++---------

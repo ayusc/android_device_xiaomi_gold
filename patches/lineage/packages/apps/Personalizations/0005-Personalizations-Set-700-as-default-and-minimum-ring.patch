@@ -1,7 +1,7 @@
 From 4ff4f3032ae1d7fc8d90b515e681362856528e83 Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Sat, 28 Nov 2026 12:49:26 +0000
-Subject: [PATCH] Personalizations: Set 700 as default and minimum ring gap
+Subject: [PATCH 5/6] Personalizations: Set 700 as default and minimum ring gap
 
 ---
  res/xml/cutout_progress_settings.xml | 4 ++--

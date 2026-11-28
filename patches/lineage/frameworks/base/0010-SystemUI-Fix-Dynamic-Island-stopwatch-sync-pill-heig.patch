@@ -1,8 +1,8 @@
 From 61e5a240acb1dc566c1592579baebc89a7a208b9 Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Sat, 28 Nov 2026 08:48:36 +0000
-Subject: [PATCH] SystemUI: Fix Dynamic Island stopwatch sync, pill height, and
- secondary seed theme
+Subject: [PATCH 10/13] SystemUI: Fix Dynamic Island stopwatch sync, pill
+ height, and secondary seed theme
 
 - Stopwatch sync: Detect running state reliably across Notification flags (FLAG_ONGOING_EVENT,
   FLAG_FOREGROUND_SERVICE, EXTRA_SHOW_CHRONOMETER) and action titles (Pause vs Resume).

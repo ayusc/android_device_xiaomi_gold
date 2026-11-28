@@ -1,8 +1,8 @@
 From ea0f61db04dba1efdbced7c0512de126ede6e35f Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Fri, 27 Nov 2026 13:40:56 +0000
-Subject: [PATCH] Personalizations: Remove spoofing from toolbox, fix duplicate
- network traffic, and update cutout progress defaults
+Subject: [PATCH 1/6] Personalizations: Remove spoofing from toolbox, fix
+ duplicate network traffic, and update cutout progress defaults
 
 ---
  res/xml/cutout_progress_settings.xml   | 4 ++--

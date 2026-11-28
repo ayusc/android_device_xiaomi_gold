@@ -1,7 +1,7 @@
 From 55f83de761bb9161eb7b6f93e6c32d734331f13f Mon Sep 17 00:00:00 2001
 From: ayusc <ayuschatterjee2003@gmail.com>
 Date: Fri, 27 Nov 2026 15:29:19 +0000
-Subject: [PATCH] base: Fix Settings user photo crash and Dynamic Island
+Subject: [PATCH 06/13] base: Fix Settings user photo crash and Dynamic Island
  stopwatch & lyrics sync
 
 ---

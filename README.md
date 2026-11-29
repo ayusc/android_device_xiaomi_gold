@@ -1,24 +1,24 @@
 # Redmi Note 13 5G/13R Pro/POCO X6 Neo 5G (gold/iron) Device Tree
 
-Device tree for LineageOS 24.0 (Android 17). It is checked out at `device/xiaomi/gold`.
+Device tree for RisingOS Revived (Android 17). It is checked out at `device/xiaomi/gold`.
 
 | | |
 | --- | --- |
-| Releases, what works, tested models | [lineageos-gold](https://github.com/Star-caorui/lineageos-gold#readme) |
-| Known issues, what is untested or not done | [GitHub Issues](https://github.com/Star-caorui/lineageos-gold/issues) |
-| How to build | [local_manifests](https://github.com/Star-caorui/local_manifests/tree/lineage-24.0#readme) |
+| Releases, what works, tested models | [lineageos-gold](https://github.com/ayusc/lineageos-gold#readme) |
+| Known issues, what is untested or not done | [GitHub Issues](https://github.com/ayusc/lineageos-gold/issues) |
+| How to build | [local_manifests](https://github.com/ayusc/local_manifests/tree/lineage-24.0#readme) |
 | Kernel and modules | Built by LineageOS's `build_kernel` from [android_kernel_xiaomi_gold_manifest](https://github.com/Star-caorui/android_kernel_xiaomi_gold_manifest#readme) (the sources, Google's GKI builds, and how the modules compare with stock's) |
-| Proprietary files | [android_vendor_xiaomi_gold](https://github.com/Star-caorui/android_vendor_xiaomi_gold/tree/lineage-24.0#readme) |
+| Proprietary files | [android_vendor_xiaomi_gold](https://github.com/ayusc/android_vendor_xiaomi_gold/tree/lineage-24.0#readme) |
 
 ## Origin
 
-Forked from [Dhterech's tree](https://github.com/Dhterech/android_device_xiaomi_gold) at `6c5bdc8` and maintained on its own since: [our commits](https://github.com/Star-caorui/android_device_xiaomi_gold/compare/6c5bdc8...lineage-24.0).
+Forked from [Dhterech's tree](https://github.com/Dhterech/android_device_xiaomi_gold) at `6c5bdc8` and maintained on its own since: [our commits](https://github.com/ayusc/android_device_xiaomi_gold/compare/6c5bdc8...lineage-24.0).
 
 ## Scripts
 
 | Script | What it fills |
 | --- | --- |
-| `extract-files.py` | `vendor/xiaomi/gold`, kept as [android_vendor_xiaomi_gold](https://github.com/Star-caorui/android_vendor_xiaomi_gold/tree/lineage-24.0#regenerating), from the stock package |
+| `extract-files.py` | `vendor/xiaomi/gold`, kept as [android_vendor_xiaomi_gold](https://github.com/ayusc/android_vendor_xiaomi_gold/tree/lineage-24.0#regenerating), from the stock package |
 | `patches/apply.sh lineage` | Commits that ROM's platform patches below onto the synced projects; run it after every `repo sync`. A patch that is already in the sources is skipped and named, and one that does not apply stops it |
 
 ## Platform patches

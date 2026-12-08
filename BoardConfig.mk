@@ -186,6 +186,10 @@ WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 # Reserve space for gapps
 include vendor/lineage/config/BoardConfigReservedSize.mk
 
+# LK
+AB_OTA_PARTITIONS += \
+    lk
+
 # Verified Boot
 AB_OTA_PARTITIONS += \
     vbmeta \

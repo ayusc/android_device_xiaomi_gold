@@ -7,7 +7,7 @@ Device tree for RisingOS Revived (Android 17). It is checked out at `device/xiao
 | Releases, what works, tested models | [risingos-gold](https://github.com/ayusc/risingos-gold#readme) |
 | Known issues, what is untested or not done | [GitHub Issues](https://github.com/ayusc/risingos-gold/issues) |
 | How to build | [local_manifests](https://github.com/ayusc/local_manifests/tree/seventeen#readme) |
-| Kernel and modules | Prebuilt from [android_kernel_xiaomi_gold_manifest](https://github.com/Star-caorui/android_kernel_xiaomi_gold_manifest#readme) |
+| Kernel and modules | Prebuilt from [android_kernel_xiaomi_gold](https://github.com/Star-caorui/android_kernel_xiaomi_gold)'s `release` branch at `device/xiaomi/gold-kernel` |
 | Proprietary files | [android_vendor_xiaomi_gold](https://github.com/ayusc/android_vendor_xiaomi_gold/tree/seventeen#readme) |
 
 ## Origin

@@ -78,7 +78,11 @@ PRODUCT_SHIPPING_API_LEVEL := 33
 # Audio
 PRODUCT_PACKAGES += \
     audio.bluetooth.default \
-    audio_policy.stub
+    audio_policy.stub \
+    libaudiopolicyconfigxml_mtk_vendor \
+    libaudiotoolkit_vendor \
+    libbluetooth_mtk_pure \
+    libnbaio_mono
 
 PRODUCT_PACKAGES += \
     MtkInCallService
@@ -118,7 +122,8 @@ PRODUCT_COPY_FILES += \
 
 # Bluetooth
 PRODUCT_PACKAGES += \
-    android.hardware.bluetooth-service.mediatek
+    android.hardware.bluetooth-service.mediatek \
+    libbt-vendor
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
@@ -203,7 +208,8 @@ PRODUCT_COPY_FILES += \
 
 # Dolby
 PRODUCT_PACKAGES += \
-    XiaomiDolby
+    XiaomiDolby \
+    vendor.dolby.media.c2-default-service-dax
 
 # Hotword enrollment
 PRODUCT_COPY_FILES += \
@@ -259,6 +265,29 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(DEVICE_PATH)/configs/media,$(TARGET_COPY_OUT_VENDOR)/etc)
 
+PRODUCT_PACKAGES += \
+    android.hardware.media.c2-mediatek
+
+PRODUCT_PACKAGES += \
+    libcodec2.vendor \
+    libcodec2_aidl.vendor \
+    libcodec2_hal_common.vendor \
+    libcodec2_hidl@1.0.vendor \
+    libcodec2_hidl@1.1.vendor \
+    libcodec2_hidl@1.2.vendor \
+    libcodec2_hidl_plugin \
+    libcodec2_soft_common.vendor \
+    libcodec2_vndk.vendor \
+    libsfplugin_ccodec_utils.vendor \
+    libstagefright_aidl_bufferpool2.vendor \
+    libstagefright_bufferpool@2.0.1.vendor \
+    libstagefright_bufferqueue_helper.vendor \
+    libstagefright_foundation.vendor
+
+# NVRAM
+PRODUCT_PACKAGES += \
+    libnvram_sec
+
 # Overlays
 ENABLE_VENDOR_RIL_SERVICE := true
 TARGET_BOARD_PLATFORM := mt6833
@@ -305,6 +334,9 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     init.modem.rc \
     android.hardware.telephony.ims.prebuilt.xml
+
+PRODUCT_PACKAGES += \
+    libmnl.vendor
 
 PRODUCT_PACKAGES += \
     GoldNrDc
@@ -358,6 +390,10 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/mediatek/libmtkperf_client \
     hardware/mediatek/wlan/wifi_hal \
     hardware/xiaomi
+
+# TEE
+PRODUCT_PACKAGES += \
+    miteelog
 
 # Thermal
 PRODUCT_PACKAGES += \

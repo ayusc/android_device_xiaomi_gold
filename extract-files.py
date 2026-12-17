@@ -27,26 +27,6 @@ namespace_imports = [
     'hardware/xiaomi',
 ]
 
-# The codec service and MediaTek's codec libraries are Android 15 binaries. Classes in the
-# Codec2 support libraries changed size in Android 16, so these keep the stock copies of
-# those libraries, which proprietary-files.txt installs as <name>-v35.so.
-codec2_stock_libs = (
-    'libcodec2',
-    'libcodec2_aidl',
-    'libcodec2_hal_common',
-    'libcodec2_hidl@1.0',
-    'libcodec2_hidl@1.1',
-    'libcodec2_hidl@1.2',
-    'libcodec2_hidl_plugin',
-    'libcodec2_soft_common',
-    'libcodec2_vndk',
-    'libsfplugin_ccodec_utils',
-    'libstagefright_aidl_bufferpool2',
-    'libstagefright_bufferpool@2.0.1',
-    'libstagefright_bufferqueue_helper',
-    'libstagefright_foundation',
-)
-
 
 def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}_{partition}' if partition == 'vendor' else None
@@ -57,13 +37,6 @@ lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
     'vendor.mediatek.hardware.videotelephony-V1-ndk': lib_fixup_vendor_suffix,
 }
-
-
-def codec2_fixup() -> blob_fixup:
-    fixup = blob_fixup()
-    for lib in codec2_stock_libs:
-        fixup = fixup.replace_needed(f'{lib}.so', f'{lib}-v35.so')
-    return fixup
 
 
 blob_fixups: blob_fixups_user_type = {
@@ -88,13 +61,6 @@ blob_fixups: blob_fixups_user_type = {
      'vendor/lib64/soundfx/libswspatializeraidl.so'): blob_fixup()
         .replace_needed('libaudio_aidl_conversion_common_ndk.so',
                         'libaudio_aidl_conversion_common_ndk_prebuilt.so'),
-
-    # These two create ALooper and ABuffer objects themselves, so they keep the stock copy
-    # of the library that defines them.
-    ('vendor/lib64/libdlbdsservice.so',
-     'vendor/lib64/libdlbpreg.so'): blob_fixup()
-        .replace_needed('libstagefright_foundation.so',
-                        'libstagefright_foundation-v35.so'),
 
     'vendor/lib64/android.hardware.audio.core-impl-mediatek.so': blob_fixup()
         .add_needed('libaudioutils_shim.so')
@@ -138,6 +104,14 @@ blob_fixups: blob_fixups_user_type = {
             'android.hardware.sensors-V3-ndk.so',
         )
         .replace_needed('libmnl.so', 'libmnl_mtk.so'),
+
+    # MediaTek's packet filter for Wi-Fi calling loads libmnetlink_v104.so, stock's copy of
+    # libmnl 1.0.4 under another name, with dlopen(). It gets the platform's libmnl instead.
+    'vendor/lib64/libwpfa.so': blob_fixup()
+        .binary_regex_replace(
+            br'libmnetlink_v104\.so\x00',
+            b'libmnl.so' + b'\x00' * 11,
+        ),
 
     ('vendor/lib64/libcam.utils.sensorprovider.so',
      'vendor/lib64/libaalservice.so'): blob_fixup()
@@ -197,8 +171,7 @@ blob_fixups: blob_fixups_user_type = {
      'vendor/lib64/hw/hwcomposer.mt6833.so',
      'vendor/lib64/libpqxmlparser.so',
      'vendor/lib64/hw/audio.primary.mt6833.so',
-     'vendor/lib64/hw/android.hardware.audio.effect.aidl-impl-mediatek.so',
-     'vendor/lib64/librt_extamp_intf.so'): blob_fixup()
+     'vendor/lib64/hw/android.hardware.audio.effect.aidl-impl-mediatek.so'): blob_fixup()
         .replace_needed(
             'libtinyxml2.so',
             'libtinyxml2-v34.so',
@@ -208,15 +181,6 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/firmware/wifi.cfg': blob_fixup()
         .add_line_if_missing('SapCheckPmkidInDriver 0'),
 
-    # BT_VND_OP_USERIAL_CLOSE takes no parameter, and the HAL passes nullptr, but this
-    # library reads a flag from it before closing the UART. Use 0 (a normal close)
-    # instead: ldrb w0, [x19] -> mov w0, wzr
-    'vendor/lib64/libbt-vendor.so': blob_fixup()
-        .binary_regex_replace(
-            b'\x3c\x00\x00\x94\x60\x02\x40\x39\x5a\x00\x00\x94',
-            b'\x3c\x00\x00\x94\xe0\x03\x1f\x2a\x5a\x00\x00\x94',
-        ),
-
     # hardware/xiaomi's sensors HAL exposes the pick-up sensor as the standard pick-up
     # gesture, but only knows it under this type name
     'vendor/lib64/hw/sensors.mt6833.so': blob_fixup()
@@ -225,23 +189,10 @@ blob_fixups: blob_fixups_user_type = {
             b'xiaomi.sensor.pickup\x00\x00',
         ),
 
-    ('vendor/bin/hw/android.hardware.media.c2-mediatek',
-     'vendor/lib64/libcodec2_mtk_c2store.so',
-     'vendor/lib64/libcodec2_vpp_fa_plugin.so',
-     'vendor/lib64/libcodec2_vpp_mi_plugin.so',
-     'vendor/lib64/libcodec2_vpp_qt_plugin.so',
-     'vendor/lib64/libcodec2_vpp_rs_plugin.so',
-     'vendor/lib64/vpp_hdrmeta_handler_plugin.so',
-     'vendor/bin/hw/vendor.dolby.media.c2-default-service-dax',
-     'vendor/lib64/libcodec2_soft_ac4dec.so',
-     'vendor/lib64/libcodec2_soft_ddpdec.so',
-     'vendor/lib64/libcodec2_store_dolby.so',
-     *(f'vendor/lib64/{lib}-v35.so' for lib in codec2_stock_libs)): codec2_fixup(),
-
     # MediaTek's libformatter is installed as libformatter_mtk, because the platform now has
     # a library called libformatter of its own.
     ('vendor/lib64/libcodec2_mtk_vdec.so',
-     'vendor/lib64/libcodec2_mtk_venc.so'): codec2_fixup()
+     'vendor/lib64/libcodec2_mtk_venc.so'): blob_fixup()
         .replace_needed('libformatter.so', 'libformatter_mtk.so'),
 
     # The crash handler runs inside the codec service and needs these two system calls.

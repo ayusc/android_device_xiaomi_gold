@@ -226,6 +226,8 @@ $(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class
 
 # Init
 PRODUCT_PACKAGES += \
+    fstab.enableswap \
+    init.cgroup.rc \
     init.mt6833.rc \
     init.project.rc \
     init.project.recovery.rc \
@@ -238,6 +240,8 @@ PRODUCT_PACKAGES += \
 
 # Kernel module loading
 PRODUCT_PACKAGES += \
+    init.insmod.mt6833.cfg \
+    init.insmod.sh \
     init.mtkgki.rc
 
 # Keymint
@@ -283,6 +287,19 @@ PRODUCT_PACKAGES += \
     libstagefright_bufferpool@2.0.1.vendor \
     libstagefright_bufferqueue_helper.vendor \
     libstagefright_foundation.vendor
+
+# NFC
+NFC_SKUS := iron_gl iron_p_gl
+
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(DEVICE_PATH)/configs/nfc,$(TARGET_COPY_OUT_VENDOR)/etc)
+
+PRODUCT_COPY_FILES += \
+    $(foreach sku,$(NFC_SKUS), \
+        $(foreach f,android.hardware.secure_element@1.2-service-mediatek.rc init.stnfc.rc nfc-service-st.rc, \
+            $(DEVICE_PATH)/init/nfc/$(f):$(TARGET_COPY_OUT_ODM)/etc/init/$(sku)/$(f)) \
+        $(foreach f,android.hardware.nfc.hce.xml android.hardware.nfc.hcef.xml android.hardware.nfc.uicc.xml android.hardware.nfc.xml android.hardware.se.omapi.uicc.xml, \
+            frameworks/native/data/etc/$(f):$(TARGET_COPY_OUT_ODM)/etc/permissions/sku_$(sku)/$(f)))
 
 # NVRAM
 PRODUCT_PACKAGES += \

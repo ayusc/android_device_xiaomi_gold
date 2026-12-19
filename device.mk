@@ -77,8 +77,8 @@ PRODUCT_SHIPPING_API_LEVEL := 33
 
 # Audio
 PRODUCT_PACKAGES += \
-    audio.bluetooth.default \
-    audio_policy.stub \
+    audio.bluetooth.default:64 \
+    audio_policy.stub:64 \
     libaudiopolicyconfigxml_mtk_vendor \
     libaudiotoolkit_vendor \
     libbluetooth_mtk_pure \
@@ -91,24 +91,24 @@ PRODUCT_PACKAGES += \
     android.hardware.audio.parameter_parser.service
 
 PRODUCT_PACKAGES += \
-    libaecsw \
-    libagc1sw \
-    libagc2sw \
-    libbassboostsw \
-    libbundleaidl \
-    libdownmixaidl \
-    libdynamicsprocessingaidl \
-    libequalizersw \
-    libextensioneffect \
-    libhapticgeneratoraidl \
-    libloudnessenhanceraidl \
-    libnssw \
-    libpreprocessingaidl \
-    libpresetreverbsw \
-    libreverbaidl \
-    libvirtualizersw \
-    libvisualizeraidl \
-    libvolumesw
+    libaecsw:64 \
+    libagc1sw:64 \
+    libagc2sw:64 \
+    libbassboostsw:64 \
+    libbundleaidl:64 \
+    libdownmixaidl:64 \
+    libdynamicsprocessingaidl:64 \
+    libequalizersw:64 \
+    libextensioneffect:64 \
+    libhapticgeneratoraidl:64 \
+    libloudnessenhanceraidl:64 \
+    libnssw:64 \
+    libpreprocessingaidl:64 \
+    libpresetreverbsw:64 \
+    libreverbaidl:64 \
+    libvirtualizersw:64 \
+    libvisualizeraidl:64 \
+    libvolumesw:64
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.audio.low_latency.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.low_latency.xml \
@@ -255,7 +255,7 @@ PRODUCT_PACKAGES += \
     libcppbor_external.vendor \
     libkeymaster_messages.vendor \
     libkeymaster_portable.vendor \
-    libkeymint.vendor \
+    libkeymint.vendor:64 \
     libtrusty.vendor
 
 PRODUCT_COPY_FILES += \
@@ -384,7 +384,7 @@ PRODUCT_PACKAGES += \
     android.hardware.sensors-service.xiaomi-multihal \
     android.hardware.sensors@2.0-subhal-impl-1.0 \
     citsensor-service \
-    sensors.dynamic_sensor_hal
+    sensors.dynamic_sensor_hal:64
 
 PRODUCT_PACKAGES += \
     init.sensor_2_0.rc
